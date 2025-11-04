@@ -193,6 +193,16 @@ try {
   renamePackageJson(newFrontendFolderName);
   // Rename the open api config file
   renameConfig(newFrontendFolderName);
+
+  // Process Jenkinsfile
+  const jenkinsfilePath = isLocal ? 'Jenkinsfile' : path.join(process.env.GITHUB_WORKSPACE, 'Jenkinsfile');
+  if (fs.existsSync(jenkinsfilePath)) {
+    let content = fs.readFileSync(jenkinsfilePath, 'utf8');
+    content = content.replace(/<api folder name>/g, newApiFolderName);
+    content = content.replace(/<frontend folder name>/g, newFrontendFolderName);
+    fs.writeFileSync(jenkinsfilePath, content, 'utf8');
+  }
+
 } catch (error) {
   core.setFailed(error.message);
 }
